@@ -1,56 +1,51 @@
+/**
+ * App.css - Global Application Stylesheet
+ *
+ * Contains all custom styles for the tourism site, organized by section:
+ *   1. Layout & Spacing utilities
+ *   2. Navbar styles
+ *   3. Hero section (parallax banner)
+ *   4. Carousel (image slider)
+ *   5. Card & Package grid (responsive columns)
+ *   6. Tour detail page (cover, gallery, review form)
+ *   7. About section
+ *   8. Services section (parallax overlay)
+ *   9. Contact section & message form
+ *  10. Footer section & social links
+ *  11. Utility classes & global transitions
+ */
+
+/* ============================================================
+   1. LAYOUT & SPACING UTILITIES
+   ============================================================ */
+
+/* Full-viewport-height cover page container (used by Hero) */
 .cover-page {
     height: 100vh;
-    /* background: pink; */
 }
 
-.navDark {
-    background: rgba(0, 0, 0, 0.6);
-}
-
-.nav-link {
-    color: rgb(216, 216, 216) !important;
-}
-
-.nav-link.active,
-.nav-link:hover {
-    color: #fdd86a !important;
-}
-
+/* Standard section padding */
 .subComponent {
     padding: 50px 0px;
 }
 
+/* Larger section padding (used by Package, Contact, Footer) */
 .subComponent-lg {
     padding: 80px 0px;
 }
 
-#hero {
-    background: url("./img/bg.png") center center;
-    background-size: cover;
-    background-attachment: fixed;
-    color: white;
-}
-
-#hero h1 {
-    font-family: "Raleway", "Helvetica Neue", Helvetica, Arial, sans-serif;
-    font-weight: 900;
-    font-size: 60px;
-}
-
-#packageBody {
-    background-color: rgb(245, 245, 245);
-}
-
+/* Centered content container with flexbox - takes full viewport height */
 .wrapped-page {
     width: 100%;
     height: 100vh;
     display: flex;
     margin-left: auto;
     margin-right: auto;
-    align-items: center;
-    background: rgba(0, 0, 0, 0.3);
+    align-items: center; /* Vertically center child content */
+    background: rgba(0, 0, 0, 0.3); /* Semi-transparent dark overlay */
 }
 
+/* Horizontal and text-center alignment utility */
 .item-center {
     text-align: center;
     align-items: center;
@@ -58,31 +53,91 @@
     margin-right: auto;
 }
 
+/* ============================================================
+   2. NAVBAR STYLES
+   ============================================================ */
+
+/* Dark semi-transparent background for the fixed navbar */
+.navDark {
+    background: rgba(0, 0, 0, 0.6);
+}
+
+/* Default nav link color - light gray for contrast against dark navbar */
+.nav-link {
+    color: rgb(216, 216, 216) !important;
+}
+
+/* Active and hover state - gold accent color for visual feedback */
+.nav-link.active,
+.nav-link:hover {
+    color: #fdd86a !important;
+}
+
+/* ============================================================
+   3. HERO SECTION
+   ============================================================ */
+
+/* Hero banner with parallax background image */
+#hero {
+    background: url("./img/bg.png") center center;
+    background-size: cover; /* Fill the entire container */
+    background-attachment: fixed; /* Parallax scrolling effect */
+    color: white;
+}
+
+/* Hero heading - large, bold font using Raleway typeface */
+#hero h1 {
+    font-family: "Raleway", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-weight: 900;
+    font-size: 60px;
+}
+
+/* ============================================================
+   4. CAROUSEL STYLES
+   ============================================================ */
+
+/* Carousel images - fill width, fixed height with cover fit */
 .img-carousel {
     width: 100%;
     height: 60vh;
-    object-fit: cover;
+    object-fit: cover; /* Crop image to fill without distortion */
 }
 
+/* Carousel caption container height */
 .carousel-caption {
     height: 50%;
 }
 
+/* Carousel caption heading - large bold text with shadow for readability */
 .carousel-caption h3 {
     font-size: 5em;
     font-weight: 700;
-    text-shadow: 3px 3px 10px black;
+    text-shadow: 3px 3px 10px black; /* Dark shadow for text visibility on images */
 }
 
+/* Carousel caption subtitle - gold color with text shadow */
 .carousel-caption p {
     color: rgb(255, 239, 16);
     text-shadow: 2px 2px 5px black;
 }
 
+/* ============================================================
+   5. CARD & PACKAGE GRID
+   ============================================================ */
+
+/* Light background for the package/tour cards section */
+#packageBody {
+    background-color: rgb(245, 245, 245);
+}
+
+/* Base card spacing */
 .card {
     margin: 10px 0px;
 }
 
+/* Responsive card column layouts using media queries */
+
+/* Extra small screens (284px+): single column with horizontal margins */
 @media (min-width: 284px) {
     .card-columns {
         margin: 0px 20px;
@@ -92,6 +147,7 @@
     }
 }
 
+/* Small screens (576px+): 2-column card layout */
 @media (min-width: 576px) {
     .card-columns {
         -webkit-column-count: 2 !important;
@@ -103,6 +159,7 @@
     }
 }
 
+/* Medium/large screens (986px+): 3-column card layout */
 @media (min-width: 986px) {
     .card-columns {
         -webkit-column-count: 3 !important;
@@ -114,69 +171,72 @@
     }
 }
 
+/* Category filter badges - horizontal spacing, pointer cursor, capitalized text */
 .packageBody .badge {
     margin: 0px 5px;
     cursor: pointer;
     text-transform: capitalize;
 }
 
+/* ============================================================
+   6. TOUR DETAIL PAGE
+   ============================================================ */
+
+/* Tour detail cover card with shadow and centered layout */
 .tour-cover {
     width: 90%;
     padding: 20px 10px;
-    box-shadow: 1px 1px 10px rgba(0, 0, 0, 0.3);
+    box-shadow: 1px 1px 10px rgba(0, 0, 0, 0.3); /* Subtle drop shadow */
     margin: 50px auto;
 }
 
+/* Full-width image inside tour cover */
 .tour-cover img {
     width: 100%;
 }
 
+/* Tour gallery thumbnails - half-width with cover fit */
 .tour-gallery img {
     width: 50%;
     height: 100px;
-    object-fit: cover;
+    object-fit: cover; /* Crop to fill uniformly */
     padding: 5px;
 }
 
+/* Tour reviews/suggestions form inputs - full-width with border styling */
 .tour-msg input,
 .tour-msg textarea {
     width: 100%;
     margin: 5px;
-    border: 1px solid #6c757d;
+    border: 1px solid #6c757d; /* Gray border matching Bootstrap secondary */
     padding: 10px;
     border-radius: 5px;
-    background: none;
+    background: none; /* Transparent background */
 }
 
-.msg input,
-.msg textarea {
-    width: 100%;
-    margin: 5px;
-    border: 2px solid rgba(255, 255, 255, 0.7);
-    padding: 10px;
-    border-radius: 5px;
-    background: rgba(255, 255, 255, 0.3);
-}
-
-.msg .btn {
-    margin: 5px;
-}
-
+/* Reviews section - light gray background with generous padding */
 .reviews {
     background: #f1f1f1;
     padding: 40px 0px 80px 0px;
     margin: 0px;
 }
 
+/* ============================================================
+   7. ABOUT SECTION
+   ============================================================ */
+
+/* About section background and text color */
 #aboutBody {
     background: #f1f1f1;
     color: #2b2b2b;
 }
 
+/* About section SVG icon card descriptions */
 .svg-group p {
     margin: 15px 0px;
 }
 
+/* About section icon cards - square boxes with dark transparent background */
 .svg-card {
     background: rgba(0, 0, 0, 0.1);
     color: #2b2b2b;
@@ -188,38 +248,33 @@
     margin-right: auto;
 }
 
+/* Hover effect - transforms square cards into circles */
 .svg-card:hover {
     border-radius: 50%;
 }
 
+/* Section header subtitle color */
+.headerTitle p {
+    color: rgba(0, 0, 0, 0.5);
+}
+
+/* ============================================================
+   8. SERVICES SECTION
+   ============================================================ */
+
+/* Services section parallax background image */
 .wrapped-services {
     background: url("./img/bg2.jpg") center center;
     background-size: cover;
-    background-attachment: fixed;
+    background-attachment: fixed; /* Parallax scrolling effect */
 }
 
+/* Dark overlay on top of the services background image */
 #servicesBody {
     background: rgba(0, 0, 0, 0.7);
 }
 
-#contactBody {
-    background: #6d613c;
-    color: rgba(0, 0, 0, 0.7);
-}
-
-#footerBody {
-    background: #383322;
-    color: rgba(0, 0, 0, 0.7);
-}
-
-#footerBody a {
-    color: rgba(0, 0, 0, 0.6);
-}
-
-#footerBody a:hover {
-    color: rgba(255, 255, 255, 0.6);
-}
-
+/* Services icon cards - white text with spacing */
 .svg-card-2 {
     color: #ffffff;
     padding: 30px;
@@ -228,6 +283,7 @@
     margin-right: auto;
 }
 
+/* Services card hover effect - shows border and light transparent background */
 .svg-card-2:hover {
     border-style: solid;
     border-width: 2px;
@@ -235,23 +291,72 @@
     background: rgba(255, 255, 255, 0.3);
 }
 
+/* ============================================================
+   9. CONTACT SECTION & MESSAGE FORM
+   ============================================================ */
+
+/* Contact section background - warm golden brown */
+#contactBody {
+    background: #6d613c;
+    color: rgba(0, 0, 0, 0.7);
+}
+
+/* Contact form inputs - semi-transparent with white borders */
+.msg input,
+.msg textarea {
+    width: 100%;
+    margin: 5px;
+    border: 2px solid rgba(255, 255, 255, 0.7);
+    padding: 10px;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.3); /* Light transparent fill */
+}
+
+/* Contact form button spacing */
+.msg .btn {
+    margin: 5px;
+}
+
+/* ============================================================
+   10. FOOTER SECTION & SOCIAL LINKS
+   ============================================================ */
+
+/* Footer background - dark brown */
+#footerBody {
+    background: #383322;
+    color: rgba(0, 0, 0, 0.7);
+}
+
+/* Footer links - dark semi-transparent text */
+#footerBody a {
+    color: rgba(0, 0, 0, 0.6);
+}
+
+/* Footer link hover - white with transparency for visibility */
+#footerBody a:hover {
+    color: rgba(255, 255, 255, 0.6);
+}
+
+/* Footer/Contact info icon cards - light transparent text */
 .svg-card-3 {
     padding: 30px;
     margin: 10px;
     color: rgba(255, 255, 255, 0.7);
 }
 
-.headerTitle p {
-    color: rgba(0, 0, 0, 0.5);
-}
+/* ============================================================
+   11. UTILITY CLASSES & GLOBAL TRANSITIONS
+   ============================================================ */
 
+/* Global transition duration - all elements animate smoothly on state changes */
 * {
     transition-duration: 0.3s;
 }
 
+/* Home page container - full-width, full-height with smooth scrolling */
 #home {
     width: 100%;
     height: 100vh;
-    scroll-behavior: smooth;
-    overflow-y: scroll;
+    scroll-behavior: smooth; /* Smooth anchor-link scrolling */
+    overflow-y: scroll; /* Enable vertical scrolling */
 }
