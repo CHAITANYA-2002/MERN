@@ -1,191 +1,119 @@
-# 🌍 CK Tourism - Travel & Tour Booking Website
+# CK Tourism
 
-A modern, responsive tourism website built with **React** and **Reactstrap** that showcases tourist destinations, tour packages, and travel services. Users can browse trending tours, filter by category, view detailed tour information, and get in touch via a contact form.
+CK Tourism is a client-side React site that presents a tourism landing page and one static tour-detail route. It uses local image assets, Reactstrap/Bootstrap components, and @reach/router. It does not include an API, database, account system, booking workflow, payment processing, or form-submission endpoint.
 
----
-
-## 📸 Features
-
-- **Hero Landing Section** — Full-screen hero banner with a parallax background and call-to-action button.
-- **Image Carousel** — Auto-sliding carousel showcasing popular destinations (Resorts, Beaches, Camping, Mountains, Rock Climbing).
-- **About Section** — Highlights the site's key values: Best Price Guarantee, Trust & Safety, Best Travel Agent, and Travel Insurance.
-- **Tour Packages** — Filterable tour card gallery with categories: Beach, Mountain, Resort, Climbing, Camping, and Honeymoon.
-- **Tour Detail Page** — Dedicated page for individual tours with descriptions, image gallery, and a review/suggestion form.
-- **Services Section** — Showcases four core services with SVG icons on a parallax background overlay.
-- **Contact Section** — Contact info (Phone, Location, Email) and a message form for user inquiries.
-- **Footer** — Social media links (Facebook, Twitter, LinkedIn, Instagram) and copyright info.
-- **Responsive Navigation** — Collapsible navbar with smooth anchor-scroll navigation and a login button.
-- **Service Worker** — Built-in PWA support for offline caching in production builds.
-
----
-
-## 🛠️ Tech Stack
-
-| Layer        | Technology                                                   |
-| ------------ | ------------------------------------------------------------ |
-| **Frontend** | [React 16](https://reactjs.org/) (Class Components)         |
-| **UI/CSS**   | [Bootstrap 4](https://getbootstrap.com/) + [Reactstrap 6](https://reactstrap.github.io/) |
-| **Routing**  | [@reach/router](https://reach.tech/router/)                  |
-| **Icons**    | Feather Icons (SVG imports as React components)              |
-| **Tooling**  | [Create React App](https://create-react-app.dev/) (react-scripts 2.0.4) |
-
----
-
-## 📁 Project Structure
-
-```
-tourism-site-master/
-├── public/
-│   ├── index.html              # Main HTML template (app entry point)
-│   ├── favicon.ico             # Site favicon
-│   └── manifest.json           # PWA manifest metadata
-├── src/
-│   ├── index.js                # React DOM entry point, Bootstrap CSS import
-│   ├── index.css               # Global body styles (margin, padding, font)
-│   ├── App.js                  # Root component with Router setup (Home, Tour)
-│   ├── App.css                 # Global stylesheet (hero, carousel, cards, etc.)
-│   ├── App.test.js             # Default test file
-│   ├── registerServiceWorker.js # PWA service worker registration/utilities
-│   ├── logo.svg                # Default React logo
-│   ├── assets/
-│   │   └── svg/                # Feather SVG icons (award, compass, phone, etc.)
-│   ├── components/
-│   │   ├── Navbar.js           # Top navigation bar with anchor links & login button
-│   │   ├── Hero.js             # Full-screen hero banner with CTA
-│   │   ├── Carousel.js         # Image carousel (5 destination slides)
-│   │   ├── About.js            # About section with carousel + value cards
-│   │   ├── Package.js          # Tour packages with category filter & card grid
-│   │   ├── TourCard.js         # Reusable tour card (image, title, "Read more")
-│   │   ├── Services.js         # Services section with SVG icon cards
-│   │   ├── Contact.js          # Contact info + message form
-│   │   └── Footer.js           # Social links footer + copyright
-│   ├── img/                    # Tour & background images (23 files)
-│   └── pages/
-│       ├── Home.js             # Home page composing all sections
-│       └── Tour.js             # Individual tour detail page with reviews form
-└── package.json                # Project dependencies and scripts
-```
-
----
-
-## 🚀 Getting Started
-
-### Prerequisites
-
-- **Node.js** (v10 or higher recommended)
-- **npm** (comes with Node.js)
-
-### Installation
+## Start
 
 ```bash
-# 1. Clone the repository
-git clone https://github.com/your-username/tourism-site-master.git
-
-# 2. Navigate to the project folder
 cd tourism-site-master
-
-# 3. Install dependencies
 npm install
-```
-
-### Running the App
-
-```bash
-# Start the development server (opens http://localhost:3000)
 npm start
 ```
 
-### Building for Production
+The Create React App development server normally opens on port 3000 when available. Use `npm run build` for a production build and `npm test` for the declared test command.
 
-```bash
-# Create an optimized production build in the /build folder
-npm run build
+## Application structure
+
+```mermaid
+flowchart TD
+  index[src/index.js] --> app[App]
+  app --> navbar[NavbarMain — always rendered]
+  app --> router[@reach/router]
+  router --> home[Home at /]
+  router --> tour[Tour at /tour]
+  home --> hero[Hero]
+  home --> about[About + MainCarousel]
+  home --> packages[Package + TourCard]
+  home --> services[Services]
+  home --> contact[Contact]
+  home --> footer[Footer]
 ```
 
-### Running Tests
+## Routes
 
-```bash
-# Run the test suite
-npm test
+| Path | Component | What it contains |
+| --- | --- | --- |
+| `/` | `Home` | Hero, about/carousel, package filter, services, contact section, and footer. |
+| `/tour` | `Tour` | A hard-coded Seaside Resort presentation, image gallery, and review/suggestion form markup. |
+
+`NavbarMain` is rendered outside the router and therefore remains visible on both paths. Its navigation uses anchor links for sections on the home page.
+
+## Interaction and data flow
+
+```mermaid
+sequenceDiagram
+  participant Visitor
+  participant Package as Package component
+  participant State as React component state
+  participant Cards as TourCard views
+
+  Visitor->>Package: Click category badge
+  Package->>State: Set selected category
+  State-->>Package: Current category
+  Package->>Cards: Render matching hard-coded tour objects
 ```
 
----
+Tour package data is an in-file static array in [`src/components/Package.js`](src/components/Package.js). The carousel tracks its active slide in component state. The site has no application-data fetch or persistence layer; the separate service-worker helper fetches its worker file when production registration is attempted.
 
-## 📝 Available Scripts
+## Forms and their current scope
 
-| Script          | Description                                        |
-| --------------- | -------------------------------------------------- |
-| `npm start`     | Runs the app in development mode on `localhost:3000`|
-| `npm run build` | Builds the app for production to the `build/` folder|
-| `npm test`      | Launches the test runner in interactive watch mode  |
-| `npm run eject` | Ejects from Create React App (one-way operation)   |
+| Form | Location | Current behavior |
+| --- | --- | --- |
+| Contact form | `components/Contact.js` | Renders name, email, subject, and message controls with no submit handler or endpoint. |
+| Tour feedback form | `pages/Tour.js` | Renders required name/email fields and a message control with no submit handler or endpoint. |
 
----
+Submitting either form has no implemented server-side delivery or storage path in this repository.
 
-## 🗺️ Routes
+## Folder guide
 
-| Path    | Page      | Description                                       |
-| ------- | --------- | ------------------------------------------------- |
-| `/`     | Home      | Main landing page with all sections               |
-| `/tour` | Tour      | Individual tour detail with gallery & review form |
-
----
-
-## 🏗️ Component Architecture
-
-```
-App
-├── NavbarMain          (Fixed top navbar with anchor links)
-└── Router
-    ├── Home (path="/")
-    │   ├── Hero         (Full-screen landing banner)
-    │   ├── About        (Carousel + value proposition cards)
-    │   │   └── MainCarousel  (5-slide image carousel)
-    │   ├── Package      (Filterable tour cards grid)
-    │   │   └── TourCard (Reusable card for each tour)
-    │   ├── Services     (Service offerings with icons)
-    │   ├── Contact      (Contact info + message form)
-    │   └── Footer       (Social links + copyright)
-    └── Tour (path="/tour")
-        (Tour detail, gallery, review form)
+```text
+tourism-site-master/
+├── public/                    # CRA HTML template, manifest, robots rules, favicon
+├── src/
+│   ├── assets/svg/            # SVG icons imported as React components
+│   ├── components/            # Landing-page sections and reusable tour card
+│   ├── img/                   # Local backgrounds, carousel images, and tour-card images
+│   ├── pages/                 # Home composition and static tour-detail page
+│   ├── App.js                 # Persistent navbar and @reach/router configuration
+│   ├── App.css                # Site-specific global styling
+│   ├── index.js               # ReactDOM mount and Bootstrap CSS import
+│   └── registerServiceWorker.js # Service-worker registration helper
+├── LICENSE                    # Project licence file
+└── package.json               # React 16 / Bootstrap 4 / Reactstrap dependencies and scripts
 ```
 
----
+## Components
 
-## 🎨 Styling Overview
+| Component | Responsibility |
+| --- | --- |
+| `NavbarMain` | Responsive collapse state and anchor navigation. |
+| `Hero` | Landing banner and an anchor call-to-action to the About section. |
+| `About` | Introductory content, value cards, and the carousel. |
+| `MainCarousel` | Five local-image slides with next, previous, and indicator controls. |
+| `Package` | Static tour catalogue and in-memory category selection. |
+| `TourCard` | Image, title, description, and link-style button to `tour`. |
+| `Services` | Static service cards with imported SVG icons. |
+| `Contact` | Contact details and presentational form. |
+| `Footer` | Static social icon links and copyright content. |
+| `Tour` | Static detail layout, local gallery, and presentational feedback form. |
 
-- **Bootstrap 4** provides the responsive grid and base component styles.
-- **Custom CSS** (`App.css`) adds:
-  - Parallax hero & services backgrounds (`background-attachment: fixed`)
-  - Dark semi-transparent navbar overlay
-  - Responsive card column layouts via media queries (1 → 2 → 3 columns)
-  - SVG icon cards with hover effects (circular border-radius on hover)
-  - Global 0.3s transitions for smooth UI interactions
-  - Gold accent color (`#fdd86a`) for active/hover nav links
+## Styling and assets
 
----
+Bootstrap CSS is imported in `src/index.js`; Reactstrap provides components such as layout, navbar, cards, carousel, and buttons. [`src/App.css`](src/App.css) supplies the site-specific styles, while local images and SVG icons are bundled through source imports. No external data service is needed to render the tracked content.
 
-## 👥 User Roles (Planned)
+## Service worker
 
-| Role              | Access                                              |
-| ----------------- | --------------------------------------------------- |
-| **Admin**         | Full CRUD access — add, update, remove tours        |
-| **Registered User** | Request tours, like/rate/comment, share on social media |
-| **Guest User**    | View-only access to tour listings                   |
+`src/index.js` calls the `registerServiceWorker` helper. The helper attempts registration only in production builds and in browsers that support service workers. Development mode does not enable that registration path.
 
----
+## Scripts
 
-## 📄 License
+| Command | Result |
+| --- | --- |
+| `npm start` | Starts the Create React App development server. |
+| `npm run build` | Produces a production build. |
+| `npm test` | Runs the Create React App test runner. |
+| `npm run eject` | Ejects Create React App configuration; this cannot be undone. |
 
-This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
+## Licence
 
----
-
-## 🙏 Acknowledgements
-
-- [React](https://reactjs.org/) — JavaScript library for building user interfaces
-- [Reactstrap](https://reactstrap.github.io/) — Bootstrap 4 components for React
-- [Bootstrap](https://getbootstrap.com/) — CSS framework for responsive design
-- [@reach/router](https://reach.tech/router/) — Accessible routing for React
-- [Feather Icons](https://feathericons.com/) — Beautiful open-source SVG icons
-- [Create React App](https://create-react-app.dev/) — Zero-config React tooling
+This project includes an [MIT Licence](LICENSE). It applies to this folder's project file; consult the repository root for the separate status of the other projects.

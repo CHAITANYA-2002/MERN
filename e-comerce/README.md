@@ -1,240 +1,197 @@
-# MERN Stack E-Commerce Platform
+# E-commerce application
 
-Welcome to the **MERN Stack E-Commerce Platform**! This is a full-stack web application built using the MERN stack (MongoDB, Express.js, React, Node.js) to create a robust and scalable online shopping platform. The project includes essential e-commerce functionalities such as product browsing, cart management, user authentication, and secure payment processing, making it a great foundation for building a modern e-commerce website.
+`e-comerce` is the repository's full-stack application. It pairs an Express/Mongoose server with a React/Redux client. The server also hosts the production client build, accepts authenticated image uploads to the local filesystem, exposes PayPal and Google Maps configuration values, and runs an in-memory Socket.IO support chat.
 
-## Table of Contents
-- [Features](#features)
-- [Tech Stack](#tech-stack)
-- [Project Structure](#project-structure)
-- [Installation](#installation)
-- [Environment Variables](#environment-variables)
-- [Usage](#usage)
-- [Screenshots](#screenshots)
-- [Contributing](#contributing)
-- [License](#license)
-- [Contact](#contact)
+> This guide documents the code that is present. It does not claim cloud image storage, Stripe processing, order returns, or deployed infrastructure because those are not implemented in this folder.
 
----
+## Contents
 
-## Features
+- [Quick start](#quick-start)
+- [Configuration](#configuration)
+- [Architecture](#architecture)
+- [Application flows](#application-flows)
+- [Capabilities and roles](#capabilities-and-roles)
+- [Folder guide](#folder-guide)
+- [Operations and safeguards](#operations-and-safeguards)
 
-This e-commerce platform is designed to provide a seamless shopping experience for users while offering powerful tools for admins. Key features include:
-
-- **User Authentication**: Secure signup and login using JWT (JSON Web Tokens) with password encryption via bcrypt.
-- **Product Catalog**: Browse products by categories, search for items, and view detailed product pages.
-- **Shopping Cart**: Add, update, or remove products from the cart with real-time updates.
-- **Checkout & Payments**: Secure payment processing using Stripe or PayPal (configurable).
-- **Order Management**: View order history, track orders, and manage returns.
-- **Admin Dashboard**: Manage products, categories, orders, and users with a dedicated admin panel.
-- **Responsive Design**: Fully responsive UI built with React and styled using CSS/Bootstrap for a great experience on all devices.
-- **Image Uploads**: Product images are stored and managed using Cloudinary.
-- **Real-Time Updates**: Leverages Redux for state management to ensure a smooth user experience.
-
----
-
-## Tech Stack
-
-- **Frontend**:
-  - React.js: For building a dynamic and responsive user interface.
-  - Redux/Redux-Thunk: For state management and handling asynchronous actions.
-  - Bootstrap: For styling and responsive design.
-- **Backend**:
-  - Node.js: For the server-side runtime environment.
-  - Express.js: For building RESTful APIs and handling requests.
-  - MongoDB: NoSQL database for storing user data, products, and orders.
-  - Mongoose: For MongoDB object modeling and schema validation.
-- **Other Tools**:
-  - JWT: For secure user authentication.
-  - Bcrypt: For password hashing.
-  - Cloudinary: For image storage and management.
-  - Stripe/PayPal: For payment gateway integration.
-  - Git: For version control.
-  - Vercel/Heroku: For deployment (optional).
-
----
-
-## Project Structure
-
-The project is organized into two main directories: `client` (frontend) and `server` (backend). Here's an overview:
-
-```
-e-comerce/
-├── client/                 # Frontend (React)
-│   ├── public/             # Static assets (HTML, images, etc.)
-│   ├── src/                # React source code
-│   │   ├── components/     # Reusable React components
-│   │   ├── pages/          # Page components (Home, Product, Cart, etc.)
-│   │   ├── redux/          # Redux actions, reducers, and store
-│   │   ├── App.js          # Main App component
-│   │   └── index.js        # Entry point for React
-│   ├── package.json        # Frontend dependencies
-│   └── .env                # Environment variables for the client
-├── server/                 # Backend (Node.js/Express)
-│   ├── config/             # Configuration files (e.g., database connection)
-│   ├── controllers/        # Request handlers for routes
-│   ├── models/             # Mongoose schemas (User, Product, Order, etc.)
-│   ├── routes/             # API routes
-│   ├── middleware/         # Custom middleware (e.g., authentication)
-│   ├── server.js           # Main server file
-│   ├── package.json        # Backend dependencies
-│   └── .env                # Environment variables for the server
-├── README.md               # Project documentation
-└── .gitignore              # Files to ignore in version control
-```
-
----
-
-## Installation
-
-Follow these steps to set up the project locally on your machine.
+## Quick start
 
 ### Prerequisites
-- Node.js (v14 or higher)
-- MongoDB (local or MongoDB Atlas)
-- Git
-- A Cloudinary account for image storage
-- Stripe or PayPal account for payment integration
 
-### Steps
-1. **Clone the Repository**:
-   ```bash
-   git clone https://github.com/CHAITANYA-2002/MERN.git
-   cd MERN/e-comerce
-   ```
+- Node.js and npm
+- A reachable MongoDB instance (a local fallback URI is configured)
+- A PayPal client ID only when exercising the PayPal checkout flow
+- A Google Maps API key only when using the map screen
+- Mailgun credentials only when using the payment-confirmation email path
 
-2. **Install Dependencies**:
-   - For the backend:
-     ```bash
-     cd server
-     npm install
-     ```
-   - For the frontend:
-     ```bash
-     cd ../client
-     npm install
-     ```
+### Install and run
 
-3. **Set Up Environment Variables**:
-   - Create a `.env` file in the `server` directory and add the following:
-     ```
-     PORT=5000
-     MONGO_URI=your_mongodb_connection_string
-     JWT_SECRET=your_jwt_secret
-     CLOUDINARY_CLOUD_NAME=your_cloudinary_name
-     CLOUDINARY_API_KEY=your_cloudinary_api_key
-     CLOUDINARY_API_SECRET=your_cloudinary_api_secret
-     STRIPE_SECRET_KEY=your_stripe_secret_key
-     PAYPAL_CLIENT_ID=your_paypal_client_id
-     ```
-   - Create a `.env` file in the `client` directory and add:
-     ```
-     REACT_APP_API_URL=http://localhost:5000/api
-     ```
+Open two terminals from this directory.
 
-4. **Run the Application**:
-   - Start the backend server:
-     ```bash
-     cd server
-     npm run dev
-     ```
-   - Start the frontend:
-     ```bash
-     cd ../client
-     npm start
-     ```
-   - The app should now be running at `http://localhost:3000` (frontend) and `http://localhost:5000` (backend).
+```bash
+# Terminal 1: API server and Socket.IO server
+npm install
+npm start
+```
 
----
+```bash
+# Terminal 2: React development server
+cd frontend
+npm install
+npm start
+```
 
-## Environment Variables
+The frontend development package proxies requests to `http://127.0.0.1:5000`. The backend `start` script runs `backend/server.js` through Nodemon and defaults to port `5000`. In production, `npm run build` in this folder installs frontend dependencies and runs the frontend build; the backend is configured to serve `frontend/build`.
 
-The following environment variables are required for the project to function properly:
+### Optional development seed data
 
-### Backend (`server/.env`)
-- `PORT`: The port for the server (e.g., 5000).
-- `MONGO_URI`: MongoDB connection string (e.g., from MongoDB Atlas).
-- `JWT_SECRET`: Secret key for JWT token generation.
-- `CLOUDINARY_CLOUD_NAME`: Cloudinary cloud name.
-- `CLOUDINARY_API_KEY`: Cloudinary API key.
-- `CLOUDINARY_API_SECRET`: Cloudinary API secret.
-- `STRIPE_SECRET_KEY`: Stripe secret key for payments.
-- `PAYPAL_CLIENT_ID`: PayPal client ID for payments.
+The server has unauthenticated seed endpoints. Seed users before products because product seeding requires an existing seller:
 
-### Frontend (`client/.env`)
-- `REACT_APP_API_URL`: The base URL for the backend API (e.g., `http://localhost:5000/api`).
+```text
+GET /api/users/seed
+GET /api/products/seed
+```
 
----
+These paths write to the configured database. They are for controlled development data only and should not be exposed publicly.
 
-## Usage
+## Configuration
 
-1. **User Flow**:
-   - Sign up or log in to your account.
-   - Browse products by category or use the search bar.
-   - Add products to your cart and proceed to checkout.
-   - Complete payment using Stripe or PayPal.
-   - View your order history in the user dashboard.
+Create `e-comerce/.env` when overriding the defaults or enabling integrations. No sample credentials are included in the repository.
 
-2. **Admin Flow**:
-   - Log in as an admin (requires admin credentials).
-   - Access the admin dashboard to manage products, categories, and orders.
-   - Add, update, or delete products with images uploaded via Cloudinary.
-   - Monitor user activity and order statuses.
+| Variable | Used by | Behavior in the code |
+| --- | --- | --- |
+| `PORT` | `backend/server.js` | HTTP/Socket.IO listener port; defaults to `5000`. |
+| `MONGODB_URL` | `backend/server.js` | MongoDB connection string; defaults to `mongodb://localhost/amazona`. |
+| `JWT_SECRET` | `backend/utils.js` | JWT signing and verification secret. The code falls back to a hard-coded development value, so set a strong secret outside local experiments. |
+| `PAYPAL_CLIENT_ID` | `backend/server.js` | Returned by `GET /api/config/paypal`; defaults to `sb`. |
+| `GOOGLE_API_KEY` | `backend/server.js` | Returned by `GET /api/config/google`; used by the map screen. |
+| `MAILGUN_API_KEY` | `backend/utils.js` | Mailgun API key used after a payment update. |
+| `MAILGUN_DOMIAN` | `backend/utils.js` | Mailgun domain. The misspelling is the exact property read by the current code. |
 
----
+Keep `.env` uncommitted. The project `.gitignore` excludes it.
 
-## Screenshots
+## Architecture
 
-*(You can add screenshots here to showcase the app's UI. For example:)*
-- **Home Page**: A clean layout with featured products and categories.
-- **Product Page**: Detailed view with product description, price, and "Add to Cart" button.
-- **Cart Page**: List of selected items with quantity controls and checkout option.
-- **Admin Dashboard**: Interface for managing products and orders.
+```mermaid
+flowchart LR
+  browser[React client\nReact Router + Redux] -->|/api requests via dev proxy| express[Express application]
+  browser <-->|Socket.IO support events| sockets[Socket.IO server\nin same Node process]
+  express --> products[Product router]
+  express --> users[User router]
+  express --> orders[Order router]
+  express --> uploads[Upload router]
+  products --> mongo[(MongoDB)]
+  users --> mongo
+  orders --> mongo
+  express --> localfiles[/uploads on local disk/]
+  browser -->|loads SDK after config response| paypal[PayPal JavaScript SDK]
+  browser -->|loads map library with key| maps[Google Maps]
+  orders -->|after payment update, when configured| mailgun[Mailgun]
+  express -->|production static serving| build[frontend/build]
+```
 
-*(To add screenshots, capture images of the running app and place them in a `screenshots` folder, then link them here using Markdown.)*
+The Socket.IO users and messages are held in an array in the server process. They are not persisted to MongoDB and disappear when the process restarts.
 
----
+## Application flows
 
-## Contributing
+### Product discovery to checkout
 
-Contributions are welcome! If you'd like to contribute to this project, please follow these steps:
+```mermaid
+sequenceDiagram
+  participant U as Shopper
+  participant C as React + Redux client
+  participant A as Express API
+  participant M as MongoDB
+  participant P as PayPal SDK
 
-1. Fork the repository.
-2. Create a new branch for your feature or bug fix:
-   ```bash
-   git checkout -b feature/your-feature-name
-   ```
-3. Make your changes and commit them:
-   ```bash
-   git commit -m "Add your commit message"
-   ```
-4. Push to your branch:
-   ```bash
-   git push origin feature/your-feature-name
-   ```
-5. Create a pull request with a detailed description of your changes.
+  U->>C: Search, browse, or open product
+  C->>A: GET /api/products or /api/products/:id
+  A->>M: Query Product documents
+  M-->>A: Product data
+  A-->>C: Product data / paginated result
+  U->>C: Add item and provide checkout details
+  C->>C: Persist cart, shipping address, payment method in localStorage
+  C->>A: POST /api/orders (Bearer token)
+  A->>M: Create Order
+  M-->>A: Created order
+  A-->>C: Order
+  C->>A: GET /api/config/paypal
+  A-->>C: PayPal client ID
+  C->>P: Load PayPal JavaScript SDK
+  P-->>C: Payment result
+  C->>A: PUT /api/orders/:id/pay (Bearer token)
+  A->>M: Mark order paid and store paymentResult
+  A-->>C: Updated order
+```
 
-Please ensure your code follows the project's coding standards and includes appropriate tests.
+The API records the payment result sent by the client; the server does not contain a separate payment-provider verification or webhook handler.
 
----
+### Support chat
 
-## License
+```mermaid
+sequenceDiagram
+  participant Customer as Signed-in customer
+  participant Client as Client ChatBox / SupportScreen
+  participant Socket as Socket.IO server
+  participant Admin as Signed-in admin
 
-This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
+  Customer->>Socket: onLogin(user)
+  Socket-->>Admin: updateUser(user), if an admin is online
+  Customer->>Socket: onMessage(message)
+  Socket-->>Admin: message(message), if an admin is online
+  Admin->>Socket: onMessage(message)
+  Socket-->>Customer: message(message), if the customer is online
+```
 
----
+If no admin is online, the server sends the customer a fixed “not online” response. Messages are not saved after restart.
 
-## Contact
+## Capabilities and roles
 
-For questions, suggestions, or collaboration opportunities, feel free to reach out:
+| Area | Observed behavior |
+| --- | --- |
+| Identity | Registration and sign-in issue a 30-day JWT. Client sign-in state is stored in `localStorage`. |
+| Catalogue | List endpoint supports name, category, seller, price, rating, sort, and page filters; page size is 3. Product reviews require authentication. |
+| Cart and checkout | Cart quantities, shipping address, and payment method are managed client-side; an authenticated user can create an order. |
+| Payments | The order screen dynamically loads the PayPal SDK. The payment-method UI also displays a Stripe option, but this repository has no Stripe server integration. |
+| Sellers | Seller or admin tokens can create and update products and list orders. Seller screens are gated in the client. |
+| Administration | Admin tokens gate user, product, order, dashboard, and support routes in the client and selected API operations. |
+| Analytics | The order summary route aggregates counts, sales by day, and product counts by category. |
+| Uploads | Authenticated multipart `image` uploads are written to `uploads/` with a timestamp and `.jpg` filename. |
+| Maps | The signed-in map screen requests a Google Maps key from the server. |
 
-- **GitHub**: [CHAITANYA-2002](https://github.com/CHAITANYA-2002)
-- **Email**: (Add your email here if you'd like to share it)
+See the [backend guide](backend/README.md) for exact endpoint access gates and [frontend guide](frontend/README.md) for declared browser routes.
 
-Thank you for checking out this project! Happy coding! 🚀
+## Folder guide
 
----
+```text
+e-comerce/
+├── backend/       Express entry point, routers, Mongoose models, JWT/Mailgun utilities
+├── frontend/      Create React App client: routes, components, Redux actions/reducers, screens
+├── template/      Standalone HTML/CSS marketplace mock-up and images
+├── uploads/       Server-side local image destination (served as /uploads)
+├── package.json   Backend/server dependencies and scripts
+└── Procfile       Process command for Node hosting environments
+```
 
-### Notes on the README
-- This README assumes the project includes common e-commerce features like user authentication, product management, and payment integration, which are standard in MERN stack e-commerce projects (as seen in similar GitHub repositories like mohamedsamara/mern-ecommerce and shiivaniiawasthii/MERN-Ecommerce).
-- If the project has specific features or configurations (e.g., deployment on Vercel, use of a specific payment gateway, or additional APIs), you can update the README accordingly.
-- Screenshots are suggested but not included since I cannot generate or view the actual app. You can add them by running the app locally and capturing images.
+Each folder above has its own README where it is a runtime boundary or managed asset location.
+
+## Operations and safeguards
+
+- Run MongoDB before starting the server, or set `MONGODB_URL` to a reachable service.
+- Do not run the seed routes against a shared or production database.
+- Set `JWT_SECRET`; the source fallback is not suitable for deployed use.
+- Treat upload storage as local and ephemeral unless a deployment mounts persistent storage. No cloud object store is configured here.
+- Review authorization and ownership checks before deployment. For example, the current order-by-ID route checks only that a caller is authenticated; it does not compare the caller with the order owner in that handler.
+- The backend serves the built client from `frontend/build`; run the documented build before using the server as a production web server.
+
+## Scripts
+
+| Directory | Script | Declared command |
+| --- | --- | --- |
+| `e-comerce/` | `npm start` | `nodemon --watch backend --exec node --experimental-modules backend/server.js` |
+| `e-comerce/` | `npm run build` | Installs frontend dependencies, then runs the frontend build. |
+| `e-comerce/frontend/` | `npm start` | `react-scripts start` |
+| `e-comerce/frontend/` | `npm run build` | `react-scripts build` |
+| `e-comerce/frontend/` | `npm test` | `react-scripts test` |
+
+There is no committed backend test script or backend lockfile in this folder at the time of this documentation update.

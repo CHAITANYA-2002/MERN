@@ -1,96 +1,89 @@
-# OTT Platform - MERN Stack
+# OTT interface prototype
 
-Welcome to the **OTT Platform** built using the **MERN Stack** (MongoDB, Express.js, React.js, Node.js). This project aims to create a modern, scalable, and feature-rich streaming service similar to Netflix, allowing users to stream movies, manage subscriptions, and access personalized content recommendations.
+This folder is a React 17 visual prototype inspired by streaming-service interfaces. It is a front-end-only Create React App project. Despite the package name `netflix-mern`, the tracked code contains no Node/Express server, database, API client, authentication service, subscriptions, catalogue backend, or payment integration.
 
----
+## Start
 
-## 📌 Features
-- **User Authentication & Authorization** (JWT-based login & signup)
-- **Movie & Series Streaming** (On-demand streaming using APIs)
-- **Subscription Management** (Plans, payments, and renewals)
-- **Content Recommendation** (Personalized recommendations based on viewing history)
-- **Admin Panel** (Manage content, users, and analytics)
-- **Responsive UI** (Optimized for all devices)
-- **Search & Filtering** (Easy content discovery)
-
----
-
-## 🏛️ Architecture
-
-### **Technology Stack**
-- **Frontend**: React.js, Redux, Tailwind CSS
-- **Backend**: Node.js, Express.js
-- **Database**: MongoDB (Mongoose ODM)
-- **Authentication**: JWT (JSON Web Token)
-- **Streaming**: Cloud storage/CDN integration (AWS S3, Firebase, etc.)
-- **Payments**: Stripe API for subscriptions
-- **Deployment**: Vercel (Frontend), Heroku/DigitalOcean (Backend)
-
-### **System Architecture Diagram**
-```
-[User] <--> [React.js (Frontend)] <--> [Express.js + Node.js (Backend)] <--> [MongoDB (Database)]
-      |                                                    |
-      |------------------> [Cloud Storage / CDN] <------------------|
-      |------------------> [Stripe API (Payments)]
-```
----
-
-## 📂 Project Structure
-```
-OTT-Platform/
-├── backend/
-│   ├── config/
-│   ├── controllers/
-│   ├── models/
-│   ├── routes/
-│   ├── middleware/
-│   ├── server.js
-├── frontend/
-│   ├── src/
-│   │   ├── components/
-│   │   ├── pages/
-│   │   ├── redux/
-│   │   ├── App.js
-│   │   ├── index.js
-│   ├── public/
-│   ├── package.json
-│   ├── tailwind.config.js
-├── README.md
-```
-
----
-
-## 🚀 Getting Started
-
-### 1️⃣ **Clone the Repository**
 ```bash
-git clone https://github.com/CHAITANYA-2002/MERN.git
 cd ott
-```
-
-### 2️⃣ **Backend Setup**
-```bash
-cd backend
 npm install
 npm start
 ```
 
-### 3️⃣ **Frontend Setup**
-```bash
-cd frontend
-npm install
-npm start
+The declared scripts are Create React App's `start`, `build`, `test`, and `eject` commands.
+
+## Current rendered behavior
+
+[`src/App.jsx`](src/App.jsx) imports `Home`, `Watch`, `Register`, and `Login`, but returns only `<Login />`. Therefore, a normal launch renders the sign-in form UI. Its fields and button have no state, submit handler, navigation, or authentication request.
+
+```mermaid
+flowchart TD
+  index[src/index.js] --> app[src/App.jsx]
+  app --> login[Login page — rendered]
+  app -. imports but does not render .-> home[Home page]
+  app -. imports but does not render .-> register[Register page]
+  app -. imports but does not render .-> watch[Watch page]
 ```
 
----
+## Source map
 
-## 📜 License
-This project is licensed under the MIT License.
+```text
+ott/
+├── public/                         # CRA HTML template, manifest, robots rules
+├── src/
+│   ├── components/
+│   │   ├── featured/               # Hero-like featured media presentation
+│   │   ├── list/                   # Horizontally translated media-row UI
+│   │   ├── list-item/              # Hover media card and preview video UI
+│   │   └── navbar/                 # Scroll-reactive navigation UI
+│   ├── pages/
+│   │   ├── home/                   # Navbar, featured block, four media rows
+│   │   ├── login/                  # Static sign-in form markup
+│   │   ├── register/               # Two-step local email/password form UI
+│   │   └── watch/                  # Video player presentation
+│   ├── App.jsx                     # Active root component
+│   ├── app.scss                    # Global application styles
+│   └── index.js                    # ReactDOM mount
+└── package.json                    # Dependencies and CRA scripts
+```
 
----
+## Component behavior
 
-## 📬 Contact
-For queries or contributions, feel free to open an issue on GitHub.
+| Component | Actual interaction |
+| --- | --- |
+| `Login` | Displays email/password inputs and a sign-in button; no event handlers. |
+| `Register` | Stores entered email and password in component state to toggle between two form stages; does not submit or persist them. |
+| `Home` | Composes the navbar, a featured block, and four repeated list rows. It is not rendered by `App`. |
+| `Navbar` | Toggles its CSS class as `window.scrollY` changes; labels and icons are presentational. |
+| `List` | Moves a hard-coded row of 15 `ListItem` components left/right through direct inline transforms. |
+| `ListItem` | Shows static metadata and a remote trailer preview on hover; action icons have no click behavior. |
+| `Featured` | Shows remote imagery, genre selector, and buttons with no connected data or actions. |
+| `Watch` | Renders a remote video URL with native controls; its back label has no navigation handler. |
 
-Happy Streaming! 🎬🚀
+## UI data flow
 
+```mermaid
+flowchart LR
+  state[Local React state] --> register[Register stage toggle]
+  state --> list[List slide position]
+  state --> hover[ListItem hover view]
+  state --> nav[Navbar scroll class]
+  remote[Remote image and video URLs] --> ui[Presentational UI]
+  ui --> browser[Browser render]
+```
+
+The prototype fetches no application data. Its imagery and video previews are remote URLs embedded in JSX, so their availability is outside this repository's control.
+
+## Technologies
+
+| Purpose | Declared dependency |
+| --- | --- |
+| UI runtime | `react` and `react-dom` 17.0.2 |
+| Icons | `@material-ui/icons` 4.11.2 |
+| Component library | `@material-ui/core` 4.12.2 |
+| Styling | `sass` 1.35.2 and co-located `.scss` files |
+| Tooling | `react-scripts` 4.0.3 |
+
+## What would be needed for a real service
+
+Authentication, routing, catalogue/video APIs, persistent user data, authorization, media delivery rights, subscriptions, billing, and operational infrastructure are outside the current implementation. Treat this folder as a UI prototype until those components are deliberately added.
